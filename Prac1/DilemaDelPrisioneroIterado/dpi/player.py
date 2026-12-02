@@ -10,7 +10,7 @@ import typing
 import itertools
 import random
 
-from dpi.dilemma import Dilemma
+from dilemma import Dilemma
 
 
 class Player(ABC):
@@ -65,7 +65,14 @@ class Player(ABC):
             - A tuple of two floats, where the first value is the current
             player's payoff, and the second value is the opponent's payoff.
         """
-        raise NotImplementedError
+        
+        # Get the last actions of both players
+        my_action = self.history[-1]
+        opponent_action = opponent.history[-1]
+
+        payoff = self.dilemma.evaluate_result(my_action, opponent_action)
+
+        return payoff
 
 
     # Este método ya está implementado
@@ -77,66 +84,57 @@ class Player(ABC):
 # A continuación se representan las 5 estrategias básicas del juego de Nicky Case
 
 class Cooperator(Player):
-
-    def __init__(self, dilemma: Dilemma, name: str = ""):
-        """Cooperator"""
-        raise NotImplementedError
-
+    def __init__(self, dilemma, name = ""):
+        super().__init__(dilemma, name)
 
     def strategy(self, opponent: Player) -> int:
-        """Cooperates always"""
+        return 0  # Always cooperates
         
 
 
 class Defector(Player):
-
-    def __init__(self, dilemma: Dilemma, name: str = ""):
-        """Defector"""
-        raise NotImplementedError
-
+    def __init__(self, dilemma, name = ""):
+        super().__init__(dilemma, name)
 
     def strategy(self, opponent: Player) -> int:
-        """Defects always"""
-        raise NotImplementedError
+        return 1  # Always defects
 
 
 class Tft(Player):
-
-    def __init__(self, dilemma: Dilemma, name: str = ""):
-        """Tit-for-tat"""
-        raise NotImplementedError
-
+    def __init__(self, dilemma, name = ""):
+        super().__init__(dilemma, name)
 
     def strategy(self, opponent: Player) -> int:
-        """Cooperates first, then repeat last action of the opponent"""
-        raise NotImplementedError
+        if len(opponent.history) == 0:
+            return 0  # Cooperates in the first round
+        else:
+            return opponent.history[-1]  # Mimics the opponent's last action
 
 
 class Grudger(Player):
-
-    def __init__(self, dilemma: Dilemma, name: str = ""):
-        """Grudger"""
-        raise NotImplementedError
-
+    def __init__(self, dilemma, name = ""):
+        super().__init__(dilemma, name)
 
     def strategy(self, opponent: Player) -> int:
-        """
-        Cooperates always, but if opponent ever defects, it will defect for the
-        rest of the game
-        """
-        raise NotImplementedError
+        if 1 in opponent.history:
+            return 1  # Defects if the opponent has ever defected
+        else:
+            return 0  # Cooperates otherwise
 
 
 class Detective4MovsTft(Player):
-
-    def __init__(self, dilemma: Dilemma, name: str = ""):
-        """Four movement - tit for tat detective"""
-        raise NotImplementedError
-
+    def __init__(self, dilemma, name = ""):
+        super().__init__(dilemma, name)
 
     def strategy(self, opponent: Player) -> int:
         """
         Starts with a fixed sequence of actions: [C,D,C,C]. After that, if
         the opponent has ever defected, plays 'TFT'. If not, plays 'Defector'.
         """
-        raise NotImplementedError
+        if len(self.history) < 4:
+            return [0, 1, 0, 0][len(self.history)]  # Fixed sequence for the first four moves
+        else:
+            if 1 in opponent.history:
+                return opponent.history[-1]  # Mimics the opponent's last action (TFT)
+            else:
+                return 1  # Defects if the opponent has never defected

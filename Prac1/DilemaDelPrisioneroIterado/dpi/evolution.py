@@ -10,7 +10,8 @@ import typing
 import itertools
 import random
 
-from dpi.player import Player
+from player import Player
+from tournament import Tournament
 
 class Evolution:
 
@@ -77,7 +78,24 @@ class Evolution:
             - Same kind of dict ranking as the input, but with the evolutionary
          dynamics applied
         """
-        raise NotImplementedError
+        result_tournament = dict(sorted(result_tournament.items(),
+                                        key=lambda item: item[1],
+                                        reverse=True))
+        ## List with the worst players to be removed
+        worst_players = list(result_tournament.keys())[-self.repr_int:]
+
+        ## Complete the ranking with the new players, which are copies of the best ones
+        for i in range(self.repr_int):
+            best_player = list(result_tournament.keys())[i]
+            new_player = copy.deepcopy(best_player)
+            result_tournament[new_player] = 0.0
+
+        ## Remove the worst players from the ranking
+        for player in worst_players:
+            del result_tournament[player]
+
+        return result_tournament
+
 
 
     def count_strategies(self) -> dict[str, int]:
@@ -91,7 +109,11 @@ class Evolution:
             - A dict, containing as values the name of the players and as
          values the number of individuals they have now alive in the tournament
         """
-        raise NotImplementedError
+        result = {player.name: 0 for player in self.players}
+        for player in self.ranking.keys():
+            result[player.name] += 1
+
+        return result
 
 
     def play(self, do_print: bool = False):
@@ -117,7 +139,25 @@ class Evolution:
         #  'defector': [5, 10, 15, 19, 14, 9, 4, 0, 0, 0, 0],
         #  'tft': [5, 5, 5, 6, 11, 16, 21, 25, 25, 25, 25]}
 
-        raise NotImplementedError
+        count_evolution = {player.name: [val] for player, val in
+                           zip(self.players, self.initial_population)}
+        
+        print(f"Generation 0: {self.count_strategies()}")
+        for _ in range(self.generations):
+            # Simulate one generation
+            tournament = Tournament(tuple(self.ranking.keys()),
+                                    n_rounds=self.n_rounds,
+                                    error=self.error,
+                                    repetitions=self.repetitions)
+            tournament.play()
+            self.ranking = self.natural_selection(tournament.ranking)
+            # Update the count of individuals for each strategy
+            for strategy, count in self.count_strategies().items():
+                count_evolution[strategy].append(count)
+
+            if do_print:
+                print(f"Generation {_ + 1}: {self.count_strategies()}")
+
 
     # Si quieres obtener un buen gráfico de la evolución, puedes usar este
     # método si has seguido la pista indicada en la cabecera del método

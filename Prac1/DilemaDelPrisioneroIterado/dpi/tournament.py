@@ -10,7 +10,8 @@ import typing
 import itertools
 import random
 
-from dpi.player import Player
+from player import Player
+from game import Game
 
 class Tournament:
 
@@ -47,7 +48,9 @@ class Tournament:
 
     def sort_ranking(self) -> None:
         """Sort the ranking by the value (score)"""
-        raise NotImplementedError
+        self.ranking = dict(sorted(self.ranking.items(),
+                                   key=lambda item: item[1],
+                                   reverse=True))
 
 
     #pista: utiliza 'itertools.combinations' para hacer los cruces
@@ -57,7 +60,16 @@ class Tournament:
         the variable 'self.ranking' with the accumulated points obtained by
         each player in their interactions.
         """
-        raise NotImplementedError
+        for player1, player2 in itertools.combinations(self.players, 2):
+            for i in range(self.repetitions):
+                player1.clean_history()
+                player2.clean_history()
+                game = Game(player1, player2, self.n_rounds, self.error)
+                game.play()
+                self.ranking[player1] += game.get_score()[0]
+                self.ranking[player2] += game.get_score()[1]
+
+        self.sort_ranking()
 
 
     def plot_results(self):
@@ -66,4 +78,16 @@ class Tournament:
         the names of the sorted ranking of players participating in the
         tournament. On the y-axis the points obtained.
         """
-        raise NotImplementedError
+        self.sort_ranking()
+        names = [player.name for player in self.ranking.keys()]
+        scores = list(self.ranking.values())
+
+        bars = plt.bar(names, scores)
+        plt.bar_label(bars, labels=[f"{score:g}" for score in scores], padding=3)
+        plt.xlabel('Players')
+        plt.ylabel('Scores')
+        plt.title('Tournament Results')
+        plt.margins(y=0.1)
+        plt.xticks(rotation=45)
+        plt.tight_layout()
+        plt.show()

@@ -10,7 +10,7 @@ import typing
 import itertools
 import random
 
-from dpi.player import Player
+from player import Player
 
 class Game:
 
@@ -53,4 +53,36 @@ class Game:
             results at the end of each round (i.e. print round number, last
             actions of both players and ongoing score).
         """
-        raise NotImplementedError
+        for round in range(self.n_rounds):
+            # Get the actions of both players
+            action_1 = self.player_1.strategy(self.player_2)
+            action_2 = self.player_2.strategy(self.player_1)
+
+            # Introduce error in the actions based on the error probability
+            if random.random() < self.error:
+                action_1 = 1 - action_1  # Flip action for player 1
+            if random.random() < self.error:
+                action_2 = 1 - action_2  # Flip action for player 2
+
+            # Update the history of both players
+            self.player_1.history.append(action_1)
+            self.player_2.history.append(action_2)
+
+            # Compute the scores for this round
+            round_score = self.player_1.compute_scores(self.player_2)
+            self.score = (self.score[0] + round_score[0], self.score[1] + round_score[1])
+
+            if do_print:
+                print(f"Round {round + 1}: Player 1 action: {action_1}, Player 2 action: {action_2}, Score: {self.score}")
+
+    def get_score(self) -> tuple[float, float]:
+        """
+        Returns the score of a given player after the game has been played.
+
+        Parameters:
+            - player (Player): the player whose score is to be retrieved.
+
+        Returns:
+            - tuple[float, float]: the score of the specified player.
+        """
+        return self.score
