@@ -138,3 +138,19 @@ class Detective4MovsTft(Player):
                 return opponent.history[-1]  # Mimics the opponent's last action (TFT)
             else:
                 return 1  # Defects if the opponent has never defected
+
+# Implementación de la estrategia de los alumnos
+class Skeptic(Player):
+    def __init__(self, dilemma, name = ""):
+        super().__init__(dilemma, name)
+
+    def strategy(self, opponent: Player) -> int:
+        trust = 3
+        if opponent.history[-1] == 0:
+            trust = trust + 1
+        else:
+            trust = 0
+        if trust > 2:
+            return 0 #If it trust it cooperates
+        else:
+            return 1 #If not deflects
