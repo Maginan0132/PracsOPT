@@ -8,9 +8,9 @@ dilemma = Dilemma(2, -1, 3, 0)
 cooperator_player = Cooperator(dilemma, "cooperator")
 defector_player = Defector(dilemma, "defector")
 tft_player = Tft(dilemma, "tft")
-grudyer_player = Grudger(dilema, "grudger")
-detective4MovsTft_player = Detective4MovsTft(dilema, "detective4MovsTft")
-skeptic_player = Skeptic(dilema, "skeptic")
+grudyer_player = Grudger(dilemma, "grudger")
+detective4MovsTft_player = Detective4MovsTft(dilemma, "detective4MovsTft")
+skeptic_player = Skeptic(dilemma, "skeptic")
 
 
 all_players = (cooperator_player, defector_player, tft_player, grudyer_player, detective4MovsTft_player, skeptic_player)
