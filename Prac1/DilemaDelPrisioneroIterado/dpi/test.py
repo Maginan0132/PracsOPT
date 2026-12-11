@@ -15,8 +15,8 @@ skeptic_player = Skeptic(dilemma, "skeptic")
 
 all_players = (cooperator_player, defector_player, tft_player, grudyer_player, detective4MovsTft_player, skeptic_player)
 
-evolution = Evolution(all_players, n_rounds=10, error=0.00,
-                      repetitions=1, generations=10, reproductivity=0.2,
-                      initial_population=(15, 5, 5))
+evolution = Evolution(all_players, n_rounds=125, error=0.03,
+                      repetitions=2, generations=100, reproductivity=0.2,
+                      initial_population=(15, 5, 5, 5, 5, 5))
 
 evolution.play(True)
