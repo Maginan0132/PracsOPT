@@ -141,16 +141,19 @@ class Detective4MovsTft(Player):
 
 # Implementación de la estrategia de los alumnos
 class Skeptic(Player):
-    def __init__(self, dilemma, name = ""):
+    MAX_TRUST = 3
+    THRESHOLD = 1
+
+    def __init__(self, dilemma, name=""):
         super().__init__(dilemma, name)
+        self.trust = self.MAX_TRUST
 
     def strategy(self, opponent: Player) -> int:
-        trust = 3
+        if not self.history:                  # nueva partida: reiniciar estado
+            self.trust = self.MAX_TRUST
+            return 0                          # primera ronda: cooperar
         if opponent.history[-1] == 0:
-            trust = trust + 1
+            self.trust = min(self.MAX_TRUST, self.trust + 1)
         else:
-            trust = 0
-        if trust > 2:
-            return 0 #If it trust it cooperates
-        else:
-            return 1 #If not deflects
+            self.trust = max(0, self.trust - 1)
+        return 0 if self.trust >= self.THRESHOLD else 1

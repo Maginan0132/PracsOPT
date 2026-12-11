@@ -1,4 +1,5 @@
-fashion_mnist_images.zip
+*.zip
+*.rar
 fashion_mnist_images/
 *.model
 
